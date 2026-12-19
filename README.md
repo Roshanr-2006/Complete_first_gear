@@ -6,12 +6,22 @@ licence/RTO tracker, fleet, GST billing and an owner dashboard.
 Stack: React + Vite + Tailwind (PWA-friendly) · Node + Express + TypeScript · PostgreSQL · JWT + bcrypt · Zod · Server-Sent Events.
 
 ## Run (Windows, no Docker needed)
-Three terminals, from `D:\firstgear`:
-1. `cd server; npm run db`       (embedded PostgreSQL on :5433, data in `pgdata/`)
-2. `cd server; npm run seed; npm start`   (API on :4000; seed = 120 learners, 12 cars, 6 scooters, 10 instructors)
-3. `cd client; npm run dev`      (http://localhost:5173)
+Three terminals, from `D:\firstgear` (or double-click `start-all.cmd`):
+1. `cd server; npm run db`      (embedded PostgreSQL on :5433, data in `pgdata/`)
+2. `cd server; npm start`       (API on :4000; builds an empty schema on first start, no sample data)
+3. `cd client; npm run dev`     (http://localhost:5173)
 
-Demo logins (password `demo1234`): owner@firstgear.in, staff@firstgear.in, instructor2@firstgear.in (Meera, woman instructor), learner@firstgear.in (Nikhil, 18/20 lessons), parent1@mail.in (his parent).
+## First use
+The system starts empty. Open the site, go to **Sign in**, and the first screen asks you to create the owner account (school name, your name, email, password).
+Then, in the app:
+1. **Team**: add instructors (they get their own login) and front-desk staff.
+2. **Fleet**: add your cars and scooters.
+3. **Operations > Settings**: set hours, rates, school location and monthly fixed costs.
+4. **Enquiries**: callback requests from the public page land here. Enrol a learner, then book lessons from **Schedule** or the **Smart planner**.
+5. **Learners > a learner**: create a learner or parent portal login.
+
+Other commands (in `server`): `npm run setup` (create schema if missing, never deletes), `npm run reset -- --yes` (wipe everything and start empty), `npm run seed:demo` (REPLACES the database with sample data, for demos and the test suite only).
+Set `JWT_SECRET` in the environment for production; otherwise a random key is generated once in `server/.jwt-secret`.
 
 ## Hard rules and where they live
 | Rule | Enforced by |
