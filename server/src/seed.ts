@@ -10,7 +10,7 @@ await pool.query(fs.readFileSync(new URL('./schema.sql', import.meta.url), 'utf8
 const hash = bcrypt.hashSync('demo1234', 8);
 const today = ymdIST(new Date());
 const dow = new Date(today + 'T00:00:00Z').getUTCDay();             // 0 Sun
-const monday = addDays(today, ((8 - dow) % 7) || 7);                  // next Monday (demo "7 AM rush")
+const monday = addDays(today, new Date(addDays(today, 1) + 'T12:00:00').getDay() === 0 ? 2 : 1);                                       // DEMO DAY = tomorrow (busy morning, one instructor sick)
 
 const user = async (role: string, name: string, email: string, phone = '') =>
   (await pool.query('INSERT INTO users(role,name,email,phone,password_hash) VALUES($1,$2,$3,$4,$5) RETURNING id', [role, name, email, phone, hash])).rows[0].id as number;
@@ -207,6 +207,9 @@ await pool.query('UPDATE vehicles SET lat=$1, lng=$2', [SCHOOL.lat, SCHOOL.lng])
 await pool.query(`UPDATE vehicles SET transmission='automatic' WHERE label IN ('Car 3','Car 6')`);
 await pool.query(`UPDATE learners SET availability = jsonb_build_object('days', '[1,2,3,4,5,6,0]'::jsonb, 'from', (ARRAY['06:00','06:00','07:00','16:00'])[1 + (id % 4)], 'to', (ARRAY['20:00','12:00','20:00','20:00'])[1 + (id % 4)])`);
 
+// ---- demo cast: clear story for each login ----
+await (await import('./demo-cast.js')).default(pool, monday);
+
 // ---- feature modules: schema then seed ----
 for (const m of modules) {
   await pool.query(fs.readFileSync(new URL(`./modules/${m}/schema.sql`, import.meta.url), 'utf8'));
@@ -215,6 +218,8 @@ for (const m of modules) {
 const { rows: [cnt] } = await pool.query("SELECT (SELECT count(*) FROM learners) l,(SELECT count(*) FROM lessons) ls,(SELECT count(*) FROM lessons WHERE status='scheduled') sched");
 console.log('seeded', cnt, 'monday rush booked:', rush, 'monday =', monday, 'sick instructor today id', sickId);
 await pool.end();
+
+
 
 
 
